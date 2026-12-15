@@ -12,7 +12,7 @@
 <form method="post" action="/offer" enctype="multipart/form-data" class="form" id="offer-form">
   <div class="split split-wide">
 
-    <div class="plate workbench">
+    <div class="plate workbench" data-tour="offer-source">
       <h2 class="panel-head">Source material</h2>
 
       {# Library pick: a cited model fills the inspector from its documents. #}
@@ -111,7 +111,7 @@
          pick above to read a paste or photo instead.</p>
     </div>
 
-    <div class="plate inspector" id="inspector">
+    <div class="plate inspector" id="inspector" data-tour="offer-read">
       <h2 class="panel-head">What we read</h2>
       <p class="telemetry" data-telemetry>
         <span class="dot" aria-hidden="true"></span>

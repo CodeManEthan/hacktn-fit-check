@@ -1,0 +1,272 @@
+/* The welcome card and the guided tour (tour.js). Same palette and faces as
+   style.css: Inter for prose, mono for labels, the clinical blue for the one
+   action that moves you forward. */
+
+/* ---- ways in: the header button and the hero's second button ---------- */
+
+.nav-tour {
+  font: 600 14px/1 var(--text);
+  color: var(--accent-text);
+  background: var(--accent-wash);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.nav-tour:hover { background: rgba(37, 99, 235, 0.12); border-color: var(--accent); }
+.nav-tour:focus-visible { outline: 3px solid var(--accent-line); outline-offset: 2px; }
+
+.lander-example-acts { display: flex; justify-content: center; gap: var(--s3); flex-wrap: wrap; }
+button.lander-cta { border: 0; cursor: pointer; }
+.lander-cta.lander-cta-quiet {
+  background: var(--face);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1.5px var(--accent-line);
+}
+.lander-cta.lander-cta-quiet:hover { background: var(--accent-wash); color: var(--accent-deep); box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* ---- welcome card ------------------------------------------------------ */
+
+.welcome {
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  margin: auto;
+  padding: 40px 40px 28px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--face);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 32px 80px -16px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+.welcome[open] { animation: tour-rise 220ms cubic-bezier(.2, .8, .2, 1); }
+.welcome::backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+
+.welcome-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+}
+.welcome-x:hover { background: var(--raise); color: var(--ink); }
+
+.welcome-mark {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto var(--s4);
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.welcome-kicker {
+  margin: 0 0 var(--s2);
+  font: 600 12px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.welcome h2 {
+  margin: 0 0 var(--s3);
+  font: 800 30px/1.15 var(--display);
+  letter-spacing: -0.03em;
+}
+.welcome-lede { margin: 0 auto; max-width: 38ch; font-size: 16px; line-height: 1.6; color: #4B5563; }
+
+.welcome-list {
+  list-style: none;
+  margin: var(--s5) 0;
+  padding: var(--s4) var(--s4);
+  display: grid;
+  gap: var(--s3);
+  text-align: left;
+  background: var(--plate);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.welcome-list li { display: flex; align-items: center; gap: var(--s3); }
+/* One square of the check bar, the app's own mark for a passed check. */
+.welcome-dot { flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--clear); }
+.welcome-list li:nth-child(2) .welcome-dot { background: var(--hold); }
+.welcome-list li:nth-child(3) .welcome-dot { background: var(--accent); }
+
+.welcome-go {
+  display: block;
+  width: 100%;
+  padding: 17px var(--s5);
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font: 700 17px/1 var(--text);
+  cursor: pointer;
+  box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.6);
+}
+.welcome-go:hover { background: var(--accent-deep); }
+.welcome-go:focus-visible { outline: 3px solid var(--accent-line); outline-offset: 3px; }
+.welcome-skip {
+  display: block;
+  width: 100%;
+  margin-top: var(--s2);
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 15px/1 var(--text);
+  cursor: pointer;
+}
+.welcome-skip:hover { background: var(--raise); }
+.welcome-foot {
+  margin: var(--s4) 0 0;
+  padding-top: var(--s4);
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  color: var(--etch);
+}
+.welcome-never {
+  margin-left: var(--s1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--etch);
+  font: 600 13px/1.4 var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.welcome-never:hover { color: var(--ink); }
+
+/* ---- tour: the shade, the rings, the card ------------------------------ */
+
+.tour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  color: var(--ink);
+}
+.tour::backdrop { background: transparent; }
+.tour-shade { position: fixed; inset: 0; width: 100%; height: 100%; }
+.tour-shade path { fill: rgba(15, 23, 42, 0.58); }
+.tour-ring {
+  position: fixed;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.22);
+  pointer-events: none;
+}
+
+.tour-card {
+  position: fixed;
+  box-sizing: border-box;
+  width: 400px;
+  padding: 22px 24px 20px;
+  background: var(--face);
+  border-radius: 16px;
+  box-shadow: 0 24px 64px -12px rgba(15, 23, 42, 0.5), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+.tour-card.is-entering { animation: tour-rise 200ms cubic-bezier(.2, .8, .2, 1); }
+
+.tour-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
+.tour-count {
+  font: 600 12px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+/* The progress bar is the app's check bar: one square per step. */
+.tour-progress { display: flex; gap: 3px; }
+.tour-progress span { width: 14px; height: 6px; border-radius: 2px; background: var(--rule); }
+.tour-progress span.is-done { background: var(--accent-line); }
+.tour-progress span.is-here { background: var(--accent); }
+
+.tour-card h2 { margin: 0 0 var(--s2); font: 800 21px/1.25 var(--display); letter-spacing: -0.02em; }
+.tour-card p { margin: 0; font-size: 15px; line-height: 1.6; color: #4B5563; }
+
+.tour-actions { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s4); }
+.tour-end {
+  margin-right: auto;
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  color: var(--etch);
+  font: 600 14px/1 var(--text);
+  cursor: pointer;
+}
+.tour-end:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.tour-back, .tour-next {
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border-radius: 10px;
+  font: 600 15px/1 var(--text);
+  cursor: pointer;
+}
+.tour-back { background: var(--face); color: var(--ink); border: 1px solid var(--edge); }
+.tour-back:hover { border-color: var(--accent); color: var(--accent-text); }
+.tour-next {
+  min-width: 112px;
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.6);
+}
+.tour-next:hover { background: var(--accent-deep); }
+.tour-back:focus-visible, .tour-next:focus-visible, .tour-end:focus-visible { outline: 3px solid var(--accent-line); outline-offset: 2px; }
+
+@keyframes tour-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- phone ------------------------------------------------------------- */
+
+.tour-card.is-sheet {
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  top: auto;
+  width: auto;
+  padding: 18px 18px 16px;
+}
+@media (max-width: 699px) {
+  .welcome { padding: 32px 22px 20px; border-radius: 18px; }
+  .welcome h2 { font-size: 26px; }
+  .welcome-lede { font-size: 15px; }
+  .welcome-list { margin: var(--s4) 0; font-size: 14px; }
+  .tour-card h2 { font-size: 19px; }
+  .tour-card p { font-size: 14.5px; }
+  .tour-progress span { width: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome[open], .tour-card.is-entering { animation: none; }
+}
+
+/* Stacked on a phone, the hero's two buttons share one width. */
+@media (max-width: 560px) {
+  .lander-example-acts { flex-direction: column; align-items: center; }
+  .lander-example-acts .lander-cta { width: 100%; max-width: 320px; }
+  .nav-tour { font-size: 13px; padding: 6px 12px; }
+}

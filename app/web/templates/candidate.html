@@ -4,7 +4,7 @@
 {% block head %}<link rel="stylesheet" href="/static/matches.css">{% endblock %}
 {% block content %}
 <section class="plate">
-  <p class="eyebrow"><a class="link" href="{{ back }}">&larr; {{ request_row.summary }} for {{ facility.name }}</a></p>
+  <p class="eyebrow"><a class="link" href="{{ back }}" data-tour-link="matches">&larr; {{ request_row.summary }} for {{ facility.name }}</a></p>
   <div class="readout">
     <div class="ident">
       <h1 class="ident-name">{{ offer_name(offer) }}</h1>
@@ -20,7 +20,7 @@
       </dl>
     </div>
 
-    <div class="readout-side">
+    <div class="readout-side" data-tour="verdict">
       <div class="stamp {{ tone[verdict.outcome] }}">
         <b>{{ verdict.stamp }}</b>
         <i>{{ verdict.headline }}</i>
@@ -116,8 +116,8 @@
 {% endif %}
 
 <section class="plate plate-tight">
-  <h2>Audit trail &mdash; {{ verdict.results | length | plural('check') }}</h2>
-  <p class="note">Every row is decided by code, not by a model. The tag says where the
+  <h2 data-tour="audit">Audit trail &mdash; {{ verdict.results | length | plural('check') }}</h2>
+  <p class="note" data-tour="audit">Every row is decided by code, not by a model. The tag says where the
      fact came from, and the link under it opens the page it was read on.</p>
   <div class="audit-scroll">
   <table class="audit">
@@ -133,7 +133,7 @@
     <tbody>
       {% for row in rows %}
       {% set r = row.result %}
-      <tr class="is-{{ symbol[r.status] }}" data-check="{{ r.key }}">
+      <tr class="is-{{ symbol[r.status] }}" data-check="{{ r.key }}"{% if loop.first %} data-tour="audit"{% endif %}>
         <td class="audit-name">{{ r.label }}</td>
         <td class="audit-detail">{{ r.detail }}</td>
         <td class="audit-detail">{{ r.fix or r.question or '&mdash;' | safe }}</td>
