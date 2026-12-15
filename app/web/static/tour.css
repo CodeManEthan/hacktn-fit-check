@@ -4,6 +4,9 @@
 
 /* ---- ways in: the header button and the hero's second button ---------- */
 
+/* Hidden until tour.js runs, whatever display a button's own class sets. */
+[data-tour-start][hidden] { display: none !important; }
+
 .nav-tour {
   font: 600 14px/1 var(--text);
   color: var(--accent-text);
@@ -185,6 +188,8 @@ button.lander-cta { border: 0; cursor: pointer; }
   background: var(--face);
   border-radius: 16px;
   box-shadow: 0 24px 64px -12px rgba(15, 23, 42, 0.5), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
 }
 .tour-card.is-entering { animation: tour-rise 200ms cubic-bezier(.2, .8, .2, 1); }
 

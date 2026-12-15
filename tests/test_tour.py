@@ -116,3 +116,10 @@ def test_storage_keys_and_the_automation_rule_are_the_documented_ones():
     for key in ('"fitcheck.welcome"', '"fitcheck.tour.step"', '"fitcheck.tour.allowAutomated"'):
         assert key in TOUR_JS
     assert "navigator.webdriver" in TOUR_JS
+
+
+def test_the_start_buttons_stay_hidden_until_the_script_runs():
+    """landing.css gives .lander-cta a display of its own, which beats the
+    browser's [hidden] rule; tour.css must win it back."""
+    css = (STATIC / "tour.css").read_text(encoding="utf-8")
+    assert re.search(r"\[data-tour-start\]\[hidden\]\s*\{\s*display:\s*none\s*!important;", css)

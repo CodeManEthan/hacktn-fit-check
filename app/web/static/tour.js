@@ -9,7 +9,8 @@
    Storage (a store that can't be read counts as unset):
      localStorage   fitcheck.welcome = "never"     Don't show again
      sessionStorage fitcheck.welcome = "closed"    closed in this tab
-     sessionStorage fitcheck.tour.step = "<i>:<dir>"  the running step
+     sessionStorage fitcheck.tour.step = "<i>:<dir>:<path>"  the running step
+                    and the path it was sent to
      localStorage   fitcheck.tour.allowAutomated = "1"  let the welcome open
                     under automation (navigator.webdriver), for tests
 
@@ -30,6 +31,16 @@
   }
   function forget(area, key) {
     try { window[area].removeItem(key); } catch (e) { /* blocked */ }
+  }
+  /* The tour carries its step from page to page in sessionStorage; where
+     that is blocked it offers nothing rather than stopping at the first
+     page change. */
+  function storageWorks() {
+    try {
+      window.sessionStorage.setItem("fitcheck.probe", "1");
+      window.sessionStorage.removeItem("fitcheck.probe");
+      return true;
+    } catch (e) { return false; }
   }
 
   var PAGES = {
@@ -157,7 +168,11 @@
         if (what === "tour") start();
         return;
       }
-      if (event.target === d) closeWelcome();  /* a click on the dimmed page */
+      /* A click on the dimmed page, outside the card's box, closes it; a
+         click in the card's own padding does not. */
+      var r = d.getBoundingClientRect();
+      if (event.target === d && (event.clientX < r.left || event.clientX > r.right ||
+          event.clientY < r.top || event.clientY > r.bottom)) closeWelcome();
     });
     d.addEventListener("cancel", function (event) { event.preventDefault(); closeWelcome(); });
     document.body.appendChild(d);
@@ -198,6 +213,7 @@
     var shade = document.createElementNS(SVG, "svg");
     shade.setAttribute("class", "tour-shade");
     shade.setAttribute("aria-hidden", "true");
+    shade.setAttribute("preserveAspectRatio", "none");
     var path = document.createElementNS(SVG, "path");
     path.setAttribute("fill-rule", "evenodd");
     shade.appendChild(path);
@@ -217,8 +233,10 @@
         '<span class="tour-count" data-count></span>' +
         '<span class="tour-progress" aria-hidden="true">' + bars + '</span>' +
       '</div>' +
-      '<h2 id="tour-title"></h2>' +
-      '<p id="tour-text"></p>' +
+      '<div class="tour-say" aria-live="polite">' +
+        '<h2 id="tour-title"></h2>' +
+        '<p id="tour-text"></p>' +
+      '</div>' +
       '<div class="tour-actions">' +
         '<button type="button" class="tour-end" data-act="end">End tour</button>' +
         '<button type="button" class="tour-back" data-act="back">Back</button>' +
@@ -283,11 +301,11 @@
     if (STEPS[i].page !== page) {
       var url = urlFor(STEPS[i].page);
       if (!url) { end(); return; }
-      write("sessionStorage", STEP, i + ":" + dir);
+      write("sessionStorage", STEP, i + ":" + dir + ":" + url);
       location.assign(url);
       return;
     }
-    write("sessionStorage", STEP, i + ":" + dir);
+    write("sessionStorage", STEP, i + ":" + dir + ":" + here);
     show(i);
   }
 
@@ -299,7 +317,10 @@
     window.removeEventListener("scroll", trace);
   }
 
-  function phone() { return window.innerWidth < 700; }
+  function phone() { return viewW() < 700; }
+  /* The layout viewport, without a scrollbar: what fixed boxes are laid in. */
+  function viewW() { return document.documentElement.clientWidth || window.innerWidth; }
+  function viewH() { return document.documentElement.clientHeight || window.innerHeight; }
 
   function show(i) {
     ui = ui || buildTour();
@@ -355,14 +376,14 @@
      scrolls sideways is wider than the page). */
   function pad(r) {
     var left = Math.max(r.left - PAD, 4);
-    var right = Math.min(r.right + PAD, window.innerWidth - 4);
+    var right = Math.min(r.right + PAD, viewW() - 4);
     return { x: left, y: r.top - PAD, w: Math.max(right - left, 0), h: r.height + PAD * 2 };
   }
 
   /* Redraw the shade and rings where the targets are now. */
   function trace() {
     if (current < 0 || !ui) return;
-    var w = window.innerWidth, h = window.innerHeight;
+    var w = viewW(), h = viewH();
     var holes = rectsFor(targets(STEPS[current]));
     var d = "M0 0H" + w + "V" + h + "H0Z";
     holes.forEach(function (r) { d += rounded(r, 12); });
@@ -393,7 +414,7 @@
     if (current < 0 || !ui) return;
     trace();
     var card = ui.card;
-    var w = window.innerWidth, h = window.innerHeight, gap = 20, edge = 16;
+    var w = viewW(), h = viewH(), gap = 20, edge = 16;
     card.classList.toggle("is-sheet", phone());
     if (phone()) { card.style.left = ""; card.style.top = ""; return; }
     var cw = card.offsetWidth, ch = card.offsetHeight;
@@ -408,7 +429,7 @@
     else if (b.left - gap - cw >= edge) { x = b.left - gap - cw; y = b.top; }
     else { x = w - cw - 24; y = h - ch - 24; }
     x = Math.min(Math.max(x, edge), w - cw - edge);
-    y = Math.min(Math.max(y, edge), h - ch - edge);
+    y = Math.max(Math.min(y, h - ch - edge), edge);
     card.style.left = Math.round(x) + "px";
     card.style.top = Math.round(y) + "px";
   }
@@ -420,7 +441,11 @@
     if (saved === null) return false;
     var parts = saved.split(":");
     var i = parseInt(parts[0], 10), dir = parts[1] === "-1" ? -1 : 1;
-    if (!(i >= 0 && i < STEPS.length) || STEPS[i].page !== page) {
+    var sent = parts.slice(2).join(":");
+    /* /example redirects to the worked example's matches page, whose id
+       the script never knows; any other path must be the one sent to. */
+    var arrived = sent === here || (sent === "/example" && page === "matches");
+    if (!(i >= 0 && i < STEPS.length) || STEPS[i].page !== page || !arrived) {
       forget("sessionStorage", STEP);  /* came here some other way */
       return false;
     }
@@ -429,11 +454,13 @@
   }
 
   function ready() {
+    if (!storageWorks()) return;
     Array.prototype.forEach.call(document.querySelectorAll("[data-tour-start]"), function (b) {
       b.hidden = false;
       b.addEventListener("click", function () {
         if (page === "home") { start(); return; }
-        write("sessionStorage", STEP, "0:1");
+        write("sessionStorage", WELCOME, "closed");
+        write("sessionStorage", STEP, "0:1:/");
         location.assign("/");
       });
     });
@@ -445,9 +472,9 @@
   }
 
   window.addEventListener("pageshow", function (event) {
-    /* Back into a page kept whole by the browser: the tour that was open
-       there is over. */
-    if (event.persisted && current >= 0) end();
+    /* Back or Forward into a page the browser kept whole is a history move,
+       never a tour arrival: whatever tour was open or on its way is over. */
+    if (event.persisted) end();
   });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
