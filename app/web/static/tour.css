@@ -310,3 +310,17 @@ button.lander-cta { border: 0; cursor: pointer; }
   .tour-card { overflow: auto; }
   .tour-caret { display: none !important; }
 }
+
+/* A laptop or a browser with toolbars leaves less height: the welcome card
+   tightens so it fits without scrolling inside itself. */
+@media (max-height: 860px) and (min-width: 700px) {
+  .welcome { padding: 28px 36px 18px; }
+  .welcome-mark { width: 48px; height: 48px; margin-bottom: var(--s3); border-radius: 13px; }
+  .welcome-mark svg { width: 24px; height: 24px; }
+  .welcome h2 { font-size: 27px; }
+  .welcome-lede { font-size: 15px; line-height: 1.55; }
+  .welcome-list { margin: var(--s4) 0; padding: var(--s3) var(--s4); gap: var(--s2); }
+  .welcome-go { padding: 15px var(--s5); }
+  .welcome-skip { padding: 11px; }
+  .welcome-foot { margin-top: var(--s3); padding-top: var(--s3); }
+}
