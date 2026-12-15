@@ -121,8 +121,13 @@ REMOTE
 # $1: the base. $2: the seed's output, which names the request and offer ids.
 check_base() {
   local base="$1" seed_out="$2" fail=0 code path
+  # /impact writes its paragraph with the model, cached per process. The first load
+  # after a restart waits for that call; when the service throttles, the OCI SDK's
+  # retries take about 90 s before the page falls back to its code sentence. So
+  # /impact gets 180 s; the other pages keep 60.
   for path in / /offer /impact; do
-    code=$(curl -s -m 60 -o /dev/null -w '%{http_code}' "$base$path" || true)
+    local wait=60; [ "$path" = /impact ] && wait=180
+    code=$(curl -s -m "$wait" -o /dev/null -w '%{http_code}' "$base$path" || true)
     echo "GET $base$path -> $code"
     [ "$code" = 200 ] || fail=1
   done
