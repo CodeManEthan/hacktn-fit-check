@@ -54,3 +54,6 @@
 @media (max-width: 760px) {
   .lander-operator { padding: var(--s4, 20px); text-align: left; }
 }
+
+/* The hero's two buttons: the worked example and the guided tour. */
+.lander-example .lander-example-acts .lander-cta { display: inline-block; }

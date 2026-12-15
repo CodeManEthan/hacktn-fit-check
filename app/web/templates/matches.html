@@ -61,7 +61,7 @@
 
 {% block head %}<link rel="stylesheet" href="/static/matches.css">{% endblock %}
 {% block content %}
-<section class="plate">
+<section class="plate" data-tour="match-request">
   <p class="eyebrow">{{ facility.name }}, {{ facility.country }}{{ clinic_tag(facility.slug) }}</p>
   <h1>{{ request_row.summary }}</h1>
   <p class="sub">Every open offer of each kind was screened against {{ facility.name }}.
@@ -115,7 +115,7 @@
   {% if known %}
   <div class="options">
   {% for c in known %}
-  <article class="option unit tone-{{ tone[c.verdict.outcome] }}">
+  <article class="option unit tone-{{ tone[c.verdict.outcome] }}"{% if loop.first %} data-tour="match-best"{% endif %}>
     {{ head(c) }}
     {{ segments(c) }}
 
@@ -134,7 +134,7 @@
   {% endif %}
 
   {% if cover.rejected %}
-  <div class="units-group is-blocked-group options options-blocked">
+  <div class="units-group is-blocked-group options options-blocked" data-tour="match-blocked">
     <h3>Won't work at {{ facility.name }}</h3>
     {% for c in cover.rejected %}
     <article class="option unit is-blocked">
@@ -149,7 +149,7 @@
   {% endif %}
 
   {% if asking %}
-  <div class="units-group is-asking-group options">
+  <div class="units-group is-asking-group options" data-tour="match-asking">
     <h3>Questions first</h3>
   {% for c in asking %}
   {% set asked = c.verdict.questions | length or c.verdict.unknowns | length %}
