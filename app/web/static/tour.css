@@ -155,60 +155,94 @@ button.lander-cta { border: 0; cursor: pointer; }
 
 /* ---- tour: the shade, the rings, the card ------------------------------ */
 
-.tour {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  overflow: hidden;
-  color: var(--ink);
-}
-.tour::backdrop { background: transparent; }
+/* Not modal: the root lets clicks through, the click layer (a transparent
+   path with a hole only for the link to click) and the card take them. */
+.tour { display: none; position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
+.tour.is-open { display: block; }
 .tour-shade { position: fixed; inset: 0; width: 100%; height: 100%; }
-.tour-shade path { fill: rgba(15, 23, 42, 0.58); }
+.tour-dim { fill: rgba(15, 23, 42, 0.55); pointer-events: none; }
+.tour-catch { fill: rgba(0, 0, 0, 0); pointer-events: auto; }
 .tour-ring {
   position: fixed;
-  border: 2px solid var(--accent);
+  border: 2px solid #60A5FA;
   border-radius: 12px;
-  box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.22);
+  box-shadow: 0 0 0 5px rgba(96, 165, 250, 0.25);
   pointer-events: none;
 }
+/* The link to click: a thicker ring that pulses outward. */
+.tour-ring.is-click {
+  border: 3px solid #FBBF24;
+  border-radius: 12px;
+  box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.6);
+  animation: tour-pulse 1.6s ease-out infinite;
+}
+@keyframes tour-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); }
+  70% { box-shadow: 0 0 0 14px rgba(251, 191, 36, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+}
 
+/* Dark on every page: the pages are white and light grey, so a white card
+   would melt into the panel under it. The ink colour reads against both
+   the dimmed page and an undimmed white panel. */
 .tour-card {
   position: fixed;
   box-sizing: border-box;
   width: 400px;
-  padding: 22px 24px 20px;
-  background: var(--face);
-  border-radius: 16px;
-  box-shadow: 0 24px 64px -12px rgba(15, 23, 42, 0.5), 0 0 0 1px rgba(15, 23, 42, 0.06);
   max-height: calc(100dvh - 32px);
-  overflow: auto;
+  overflow: visible;
+  padding: 22px 24px 20px;
+  background: #0F172A;
+  color: #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 24px 64px -12px rgba(2, 6, 23, 0.7), 0 0 0 1px rgba(148, 163, 184, 0.25);
+  pointer-events: auto;
 }
 .tour-card.is-entering { animation: tour-rise 200ms cubic-bezier(.2, .8, .2, 1); }
+
+/* A square caret on the edge facing the target, in the card's colour. */
+.tour-caret { display: none; position: absolute; width: 16px; height: 16px; background: #0F172A;
+  transform: translate(-50%, -50%) rotate(45deg); border-radius: 3px; }
+.tour-caret.on-top, .tour-caret.on-bottom, .tour-caret.on-left, .tour-caret.on-right { display: block; }
+.tour-caret.on-top { top: 0; }
+.tour-caret.on-bottom { top: 100%; }
+.tour-caret.on-left { left: 0; }
+.tour-caret.on-right { left: 100%; }
 
 .tour-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
 .tour-count {
   font: 600 12px/1 var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--accent-text);
+  color: #93C5FD;
   white-space: nowrap;
 }
 /* The progress bar is the app's check bar: one square per step. */
 .tour-progress { display: flex; gap: 3px; }
-.tour-progress span { width: 14px; height: 6px; border-radius: 2px; background: var(--rule); }
-.tour-progress span.is-done { background: var(--accent-line); }
-.tour-progress span.is-here { background: var(--accent); }
+.tour-progress span { width: 12px; height: 6px; border-radius: 2px; background: rgba(148, 163, 184, 0.3); }
+.tour-progress span.is-done { background: rgba(96, 165, 250, 0.55); }
+.tour-progress span.is-here { background: #60A5FA; }
 
-.tour-card h2 { margin: 0 0 var(--s2); font: 800 21px/1.25 var(--display); letter-spacing: -0.02em; }
-.tour-card p { margin: 0; font-size: 15px; line-height: 1.6; color: #4B5563; }
+.tour-card h2 { margin: 0 0 var(--s2); font: 800 21px/1.25 var(--display); letter-spacing: -0.02em; color: #fff; }
+.tour-card p { margin: 0; font-size: 15px; line-height: 1.6; color: #CBD5E1; }
+
+/* On a step that moves on: what to click, in the pulse's colour. */
+.tour-card p.tour-do {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s3);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.12);
+  color: #FDE68A;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.tour-card p.tour-do[hidden] { display: none; }
+.tour-do-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #FBBF24;
+  animation: tour-pulse 1.6s ease-out infinite; }
 
 .tour-actions { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s4); }
 .tour-end {
@@ -216,11 +250,11 @@ button.lander-cta { border: 0; cursor: pointer; }
   padding: 10px 4px;
   border: 0;
   background: none;
-  color: var(--etch);
+  color: #94A3B8;
   font: 600 14px/1 var(--text);
   cursor: pointer;
 }
-.tour-end:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.tour-end:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .tour-back, .tour-next {
   min-height: 44px;
   padding: 0 var(--s4);
@@ -228,17 +262,12 @@ button.lander-cta { border: 0; cursor: pointer; }
   font: 600 15px/1 var(--text);
   cursor: pointer;
 }
-.tour-back { background: var(--face); color: var(--ink); border: 1px solid var(--edge); }
-.tour-back:hover { border-color: var(--accent); color: var(--accent-text); }
-.tour-next {
-  min-width: 112px;
-  background: var(--accent);
-  color: #fff;
-  border: 0;
-  box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.6);
-}
-.tour-next:hover { background: var(--accent-deep); }
-.tour-back:focus-visible, .tour-next:focus-visible, .tour-end:focus-visible { outline: 3px solid var(--accent-line); outline-offset: 2px; }
+.tour-back { background: transparent; color: #fff; border: 1px solid rgba(148, 163, 184, 0.45); }
+.tour-back:hover { border-color: #93C5FD; background: rgba(148, 163, 184, 0.12); }
+.tour-next { min-width: 112px; background: var(--accent); color: #fff; border: 0; }
+.tour-next:hover { background: #3B82F6; }
+.tour-back:focus-visible, .tour-next:focus-visible, .tour-end:focus-visible { outline: 3px solid #93C5FD; outline-offset: 2px; }
+.tour-back[hidden], .tour-next[hidden] { display: none; }
 
 @keyframes tour-rise {
   from { opacity: 0; transform: translateY(8px); }
@@ -253,6 +282,7 @@ button.lander-cta { border: 0; cursor: pointer; }
   bottom: 10px;
   top: auto;
   width: auto;
+  overflow: auto;
   padding: 18px 18px 16px;
 }
 @media (max-width: 699px) {
@@ -262,16 +292,21 @@ button.lander-cta { border: 0; cursor: pointer; }
   .welcome-list { margin: var(--s4) 0; font-size: 14px; }
   .tour-card h2 { font-size: 19px; }
   .tour-card p { font-size: 14.5px; }
-  .tour-progress span { width: 10px; }
+  .tour-progress span { width: 9px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .welcome[open], .tour-card.is-entering { animation: none; }
+  .welcome[open], .tour-card.is-entering, .tour-ring.is-click, .tour-do-dot { animation: none; }
 }
 
-/* Stacked on a phone, the hero's two buttons share one width. */
 @media (max-width: 560px) {
   .lander-example-acts { flex-direction: column; align-items: center; }
   .lander-example-acts .lander-cta { width: 100%; max-width: 320px; }
   .nav-tour { font-size: 13px; padding: 6px 12px; }
+}
+
+/* A short window: the card scrolls inside itself and drops its caret. */
+@media (max-height: 520px) {
+  .tour-card { overflow: auto; }
+  .tour-caret { display: none !important; }
 }

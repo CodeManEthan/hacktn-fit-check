@@ -2,9 +2,10 @@
 
 The script itself is checked in a browser by hand (see the walkthrough notes);
 here the server side is pinned: every page loads the script and its styles,
-the ways back into the tour are on the page, and every step's ring has its
-data-tour hook on the page the step names, read from tour.js itself so the
-two cannot drift apart. Seeded demo data in a fresh SQLite file; no model is
+the ways back into the tour are on the page, every step's ring has its
+data-tour hook on the page the step names (read from tour.js itself, so the
+two cannot drift apart), and every link the tour asks the visitor to click
+leads to the page of the step after it. Seeded demo data in a fresh SQLite file; no model is
 called.
 """
 
@@ -51,12 +52,24 @@ def get(client: TestClient, url: str) -> tuple[str, str]:
     return response.url.path, response.text
 
 
+ORDER = ["home", "matches", "candidate", "offer", "clinic"]
+
+
 def test_tour_js_lists_its_steps_in_page_order():
     pages = [page for page, _ in tour_steps()]
     assert pages, "no steps found in tour.js"
-    order = ["home", "offer", "clinic", "matches", "candidate"]
-    assert pages == sorted(pages, key=order.index), "steps must walk the pages in order"
-    assert set(pages) == set(order)
+    assert pages == sorted(pages, key=ORDER.index), "steps must walk the pages in order"
+    assert set(pages) == set(ORDER)
+
+
+def test_only_a_pages_last_step_moves_on_and_every_page_but_the_last_has_one():
+    """Next never changes the page: the last step on each page but the last
+    rings a link to click, and no other step does."""
+    steps = re.findall(r'page: "(\w+)", key: "([\w-]+)"(, click: )?', TOUR_JS)
+    for n, (page, key, click) in enumerate(steps):
+        last_on_page = n + 1 == len(steps) or steps[n + 1][0] != page
+        moves = last_on_page and n + 1 < len(steps)
+        assert bool(click) == moves, key
 
 
 def test_every_page_loads_the_tour_and_offers_the_header_button(demo):
@@ -69,7 +82,7 @@ def test_every_page_loads_the_tour_and_offers_the_header_button(demo):
 
 def test_the_hero_offers_the_tour_beside_the_worked_example(demo):
     _, html = get(demo, "/")
-    example = html.index('href="/example">See a worked example</a>')
+    example = html.index('data-tour="example" class="lander-cta" href="/example">See a worked example</a>')
     tour = html.index('data-tour-start hidden>Take the guided tour</button>')
     assert example < tour
 
@@ -94,6 +107,23 @@ def test_every_step_rings_something_on_its_page(demo):
     }
     for page, key in tour_steps():
         assert f'data-tour="{key}"' in pages[page], f"step {key} has nothing to ring on {page}"
+
+
+def test_each_link_the_tour_asks_for_opens_the_next_steps_page(demo):
+    _, home = get(demo, "/")
+    assert re.search(r'<a data-tour="example" class="lander-cta" href="/example">', home)
+    path, matches = get(demo, "/example")
+    assert re.fullmatch(r"/request/\d+/matches", path)
+    best = re.search(r'data-tour="match-best">.*?<a class="candidate-link" href="(/request/\d+/offer/\d+)"',
+                     matches, re.S)
+    assert best
+    _, candidate = get(demo, best.group(1))
+    assert '<a class="go" href="/offer" data-tour="screen-another">' in candidate
+    _, offer = get(demo, "/offer")
+    assert re.search(r'name="role" value="clinic"[^>]*data-tour="role-clinic"', offer)
+    switched = demo.post("/role", data={"role": "clinic", "back": "/offer"}, follow_redirects=False)
+    assert switched.status_code == 303 and switched.headers["location"] == "/clinic"
+    demo.cookies.clear()
 
 
 def test_the_offer_page_links_back_to_its_matches_for_the_tour(demo):

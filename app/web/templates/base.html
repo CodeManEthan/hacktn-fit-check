@@ -47,7 +47,7 @@
           <input type="hidden" name="back" value="{{ here or '/' }}{% if request is defined and request and request.url.query %}?{{ request.url.query }}{% endif %}">
           {% for value, name in roles %}
           <button type="submit" name="role" value="{{ value }}" class="role-btn role-btn-{{ value }}"
-                  aria-pressed="{{ 'true' if role == value else 'false' }}">{{ name }}</button>
+                  aria-pressed="{{ 'true' if role == value else 'false' }}"{% if value == "clinic" %} data-tour="role-clinic"{% endif %}>{{ name }}</button>
           {% endfor %}
         </form>
       </div>
