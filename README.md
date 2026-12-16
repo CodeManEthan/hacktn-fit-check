@@ -29,7 +29,7 @@ the manual and checked by code, so every line cites its page.
 
 ## Team and my part
 
-Built at HackTN 2026, where it placed 6th of 37. The idea was Ethan Plunk's. The team
+Built at HackTN 2026, where it placed in the top six. The idea was Ethan Plunk's. The team
 was four people, and two of them built the application: Sakxam Shrestha built the first
 prototype, and Ethan built the final version.
 
