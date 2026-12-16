@@ -477,7 +477,7 @@ def _caddyfile_sites() -> dict[str, str]:
 
 def test_caddyfile_has_the_name_and_the_ip_door_both_proxying_to_the_app():
     sites = _caddyfile_sites()
-    assert set(sites) == {"fitcheck.care", "http://147.224.201.81"}
+    assert set(sites) == {"fitcheck.care", "http://164.152.107.234"}
     for body in sites.values():
         assert "reverse_proxy 127.0.0.1:8000" in body
         assert "request_body {\nmax_size 10MB\n}" in body
@@ -739,12 +739,12 @@ needs_curl = pytest.mark.skipif(
 
 
 # getent ahostsv4 prints one line per socket type for each address.
-TWO_OTHERS = ("printf '%s\\n' '147.224.201.81 STREAM fitcheck.care' '147.224.201.81 DGRAM '"
-              " '147.224.201.81 RAW ' '10.9.9.9 STREAM ' '10.9.9.9 DGRAM ' '10.9.9.9 RAW '")
+TWO_OTHERS = ("printf '%s\\n' '164.152.107.234 STREAM fitcheck.care' '164.152.107.234 DGRAM '"
+              " '164.152.107.234 RAW ' '10.9.9.9 STREAM ' '10.9.9.9 DGRAM ' '10.9.9.9 RAW '")
 
 
 @needs_curl
-@pytest.mark.parametrize("getent", ["exit 2", "echo '147.224.201.81  fitcheck.care'", TWO_OTHERS],
+@pytest.mark.parametrize("getent", ["exit 2", "echo '164.152.107.234  fitcheck.care'", TWO_OTHERS],
                          ids=["no-record", "other-address", "two-other-addresses"])
 def test_check_skips_the_hostname_when_it_does_not_resolve_to_the_vm(tmp_path, sites, getent):
     ip_site = sites("good")

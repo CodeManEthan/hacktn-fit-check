@@ -27,7 +27,7 @@ fitcheck.care {
 # The compatibility door: the bare IP keeps answering on plain HTTP, with no redirect,
 # for anyone holding the old URL and for the deploy checks, which must not depend on
 # DNS. No page, doc or slide gives this as a URL to open.
-http://147.224.201.81 {
+http://164.152.107.234 {
 	log
 	reverse_proxy 127.0.0.1:8000
 	request_body {

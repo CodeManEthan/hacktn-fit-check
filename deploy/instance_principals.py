@@ -2,7 +2,7 @@
 
 Run from a machine with the tenancy owner's API key (~/.oci/config) and the OCI Python SDK:
 
-    .venv/bin/python deploy/instance_principals.py --public-ip 147.224.201.81
+    .venv/bin/python deploy/instance_principals.py --public-ip 164.152.107.234
 
 It finds the running instance with that public IP in the tenancy root, then makes sure
 of two things, reusing either if it exists:

@@ -14,10 +14,10 @@ these:
 
 | Resource | Address |
 |---|---|
-| Compute instance `fitcheckfitcheck-web`, Oracle Linux, python3.12 | 147.224.201.81 public |
+| Compute instance `fitcheck-web-a1` (VM.Standard.A1.Flex, 2 OCPU, 12 GB, Always Free), Oracle Linux 9 aarch64, python3.12 | 164.152.107.234 public |
 | MySQL HeatWave, schema `fitcheck`, user `<db-user>` | `<db-private-ip>`:3306, private subnet |
 | VCN, public and private subnets | ingress 22, 80 and 443 only |
-| Caddy 2.11.7 on the instance, unit `caddy`, user `caddy` | ports 80 and 443; `https://fitcheck.care`, and plain HTTP on 147.224.201.81 |
+| Caddy 2.11.7 on the instance, unit `caddy`, user `caddy` | ports 80 and 443; `https://fitcheck.care`, and plain HTTP on 164.152.107.234 |
 | The app on the instance, unit `fitcheck`, user `opc` | 127.0.0.1:8000 |
 
 The app listens on 127.0.0.1:8000 as user `opc`, behind Caddy. It binds no
@@ -79,7 +79,7 @@ Steps 1 and 2 are scripted. From a machine with the tenancy owner's API key in
 `~/.oci/config` and the OCI Python SDK (the repo's venv has it):
 
 ```
-.venv/bin/python deploy/instance_principals.py --public-ip 147.224.201.81
+.venv/bin/python deploy/instance_principals.py --public-ip 164.152.107.234
 ```
 
 It finds the instance by its public IP, creates the group and the policy or

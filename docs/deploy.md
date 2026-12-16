@@ -10,10 +10,10 @@ One Resource Manager stack in the project's OCI tenancy, region `us-chicago-1`:
 
 | Resource | Address |
 |---|---|
-| Compute instance `fitcheckfitcheck-web`, Oracle Linux, python3.12 | 147.224.201.81, public |
+| Compute instance `fitcheck-web-a1` (VM.Standard.A1.Flex, 2 OCPU, 12 GB, Always Free), Oracle Linux 9 aarch64, python3.12 | 164.152.107.234, public |
 | MySQL HeatWave, schema `fitcheck`, user `<db-user>` | `<db-private-ip>`:3306, private subnet |
 | VCN, public and private subnets | ingress on 22, 80 and 443 only |
-| Caddy 2.11.7, unit `caddy`, user `caddy` | ports 80 and 443 on the instance; `https://fitcheck.care` and the plain-HTTP door on 147.224.201.81 |
+| Caddy 2.11.7, unit `caddy`, user `caddy` | ports 80 and 443 on the instance; `https://fitcheck.care` and the plain-HTTP door on 164.152.107.234 |
 | The app, unit `fitcheck`, user `opc` | 127.0.0.1:8000 on the instance |
 
 The app is a FastAPI process run by uvicorn as user `opc` on 127.0.0.1:8000, behind Caddy, under the systemd unit `fitcheck`. It binds no public port and terminates no TLS, so the unit carries no capability line; it runs with `--proxy-headers --forwarded-allow-ips 127.0.0.1`, which is insurance, since the app builds no absolute URL. It has `Restart=always` and is enabled at boot. Caddy owns ports 80 and 443: it serves https://fitcheck.care with a Let's Encrypt certificate it fetches and renews itself, redirects `http://fitcheck.care` to it with a 308, and proxies to 127.0.0.1:8000. HeatWave is reachable only inside the VCN, so the app has to run on the instance. A laptop cannot point at the cloud database.
@@ -33,7 +33,7 @@ Paths on the VM:
 **What is live.** The VM serves the fork's main (`https://github.com/CodeManEthan/hacktn-fit-check`). To see which commit is live:
 
 ```
-ssh -i ~/.ssh/id_fitcheck_vm opc@147.224.201.81 'git -C /opt/fitcheck log --oneline -1'
+ssh -i ~/.ssh/id_fitcheck_vm opc@164.152.107.234 'git -C /opt/fitcheck log --oneline -1'
 ```
 
 ## Auth: instance principals, no key on the VM
@@ -53,7 +53,7 @@ What makes that work:
 `deploy/instance_principals.py` creates or reuses the group and the policy. It runs from a machine with an API key for the tenancy, finds the instance by public IP, and prints names only:
 
 ```
-.venv/bin/python deploy/instance_principals.py --public-ip 147.224.201.81
+.venv/bin/python deploy/instance_principals.py --public-ip 164.152.107.234
 ```
 
 In the code, `build_signer_and_config` in `app/ai/client.py` is the one place both the chat client and the Language client get credentials. Under `OCI_AUTH=api_key` (the default on a laptop) it reads `~/.oci/config`. Under `instance_principal` it builds `InstancePrincipalsSecurityTokenSigner()` with only the region as config. A missing `OCI_COMPARTMENT_ID` is a `ConfigError` that names the variable, shown on the page rather than as a 500.
@@ -107,13 +107,13 @@ It stops `fitcheck`, moves the live checkout to `/opt/fitcheck-failed`, moves `/
 - **Not older than instance-principal auth.** A head older than that, such as 9e00968, reads only the key file, which is gone. Rolling back that far loses every model call until the key is copied back. `/opt/fitcheck-prev` holds whatever the last cutover replaced, so check it before you rely on it:
 
 ```
-ssh -i ~/.ssh/id_fitcheck_vm opc@147.224.201.81 'git -C /opt/fitcheck-prev log --oneline -1'
+ssh -i ~/.ssh/id_fitcheck_vm opc@164.152.107.234 'git -C /opt/fitcheck-prev log --oneline -1'
 ```
 
 - **Old donor names.** The seed now gives its donors fictional names and renames the stored offers in place, keeping their ids. An older head reads offers by id, so a plain `rollback` needs nothing. But an older head's seed knows only the old, real names: rerun, it would add the hero offers a second time. Before you redeploy a head from before the rename with `all` or `cutover`, put the old names back with this one statement (`app/data/seeded.py` holds the same map), then redeploy:
 
 ```
-ssh -i ~/.ssh/id_fitcheck_vm opc@147.224.201.81 'cd /opt/fitcheck && ./.venv/bin/python -' <<'EOF'
+ssh -i ~/.ssh/id_fitcheck_vm opc@164.152.107.234 'cd /opt/fitcheck && ./.venv/bin/python -' <<'EOF'
 from app.data import db
 SQL = """
 UPDATE offers SET donor_name = CASE donor_name
@@ -156,7 +156,7 @@ If `check` prints `-> 000` for every path, the app or Caddy is not answering. Go
 **2. Restart the app.** Log in, read the log, restart:
 
 ```
-ssh -i ~/.ssh/id_fitcheck_vm opc@147.224.201.81
+ssh -i ~/.ssh/id_fitcheck_vm opc@164.152.107.234
 ```
 
 On the VM:
@@ -251,7 +251,7 @@ The second should print `308 https://fitcheck.care/`. The bare IP is a second si
 So turn it off when the FDA is slow and the matches page hangs on a cold load. Leave it on otherwise. On the VM:
 
 ```
-ssh -i ~/.ssh/id_fitcheck_vm opc@147.224.201.81
+ssh -i ~/.ssh/id_fitcheck_vm opc@164.152.107.234
 ```
 
 ```

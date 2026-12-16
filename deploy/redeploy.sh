@@ -26,17 +26,17 @@
 #   /etc/caddy/Caddyfile       deploy/Caddyfile; Caddy owns ports 80 and 443
 #   /etc/caddy/Caddyfile.prev  the file the last cutover replaced, only if it replaced one
 #
-# Overrides: FITCHECK_HOST (opc@147.224.201.81), FITCHECK_KEY (~/.ssh/id_fitcheck_vm),
+# Overrides: FITCHECK_HOST (opc@164.152.107.234), FITCHECK_KEY (~/.ssh/id_fitcheck_vm),
 # FITCHECK_REPO (the fork), MODEL_RETRIES (3), MODEL_RETRY_WAIT (60 seconds),
 # FITCHECK_PUBLIC_URL (checked in the hostname's place, with no resolve gate).
 set -euo pipefail
 
-HOST="${FITCHECK_HOST:-opc@147.224.201.81}"
+HOST="${FITCHECK_HOST:-opc@164.152.107.234}"
 KEY="${FITCHECK_KEY:-$HOME/.ssh/id_fitcheck_vm}"
 REPO="${FITCHECK_REPO:-https://github.com/CodeManEthan/hacktn-fit-check.git}"
 RETRIES="${MODEL_RETRIES:-3}"
 RETRY_WAIT="${MODEL_RETRY_WAIT:-60}"
-VM_ADDR="${HOST#*@}"             # 147.224.201.81 (a test may add :port)
+VM_ADDR="${HOST#*@}"             # 164.152.107.234 (a test may add :port)
 VM_IP="${VM_ADDR%:*}"
 IP_URL="http://$VM_ADDR"
 PUBLIC_NAME="fitcheck.care"      # as written in deploy/Caddyfile; a test keeps them equal

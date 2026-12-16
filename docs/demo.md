@@ -4,12 +4,12 @@ What this answers: the four screens and the closing page on the live host, what 
 
 Live host: https://fitcheck.care/
 
-Caddy on the VM serves that name with a Let's Encrypt certificate and redirects plain HTTP to it. The header bar links About us, Contact and Get help; the role toggle is on its right; Impact is in the bar for every role, and the nonprofit role adds the desk links (Supply answers, Recipients, Inventory CSV). The bare IP, 147.224.201.81, still answers on plain HTTP as the compatibility door for anyone holding the old link; it is not a link to give out or show on a slide.
+Caddy on the VM serves that name with a Let's Encrypt certificate and redirects plain HTTP to it. The header bar links About us, Contact and Get help; the role toggle is on its right; Impact is in the bar for every role, and the nonprofit role adds the desk links (Supply answers, Recipients, Inventory CSV). The bare IP, 164.152.107.234, still answers on plain HTTP as the compatibility door for anyone holding the old link; it is not a link to give out or show on a slide.
 
 The ids below are the live MySQL's, read on 2026-10-18 after the 385bc8f redeploy. On a fresh local database the same offers are 1, 2 and 3; on the live host they are 8, 9 and 10. The seed upserts, so a reseed keeps these ids. To read them again without seeding, run `deploy/demo_ids.py` on the VM from this checkout:
 
 ```
-ssh -i ~/.ssh/id_fitcheck_vm opc@147.224.201.81 'cd /opt/fitcheck && ./.venv/bin/python -' < deploy/demo_ids.py
+ssh -i ~/.ssh/id_fitcheck_vm opc@164.152.107.234 'cd /opt/fitcheck && ./.venv/bin/python -' < deploy/demo_ids.py
 ```
 
 | Offer | Device | Donor, city | Verdict at Kayunga |

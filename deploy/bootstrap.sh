@@ -16,7 +16,7 @@ ENV_FILE="${APP_DIR}/.env"
 SERVICE="fitcheck"
 BIND_HOST="127.0.0.1"
 PORT="8000"
-CADDY_VERSION="2.11.7"      # the Caddy project's binary release, linux_amd64
+CADDY_VERSION="2.11.7"      # the Caddy project's binary release, for this machine's CPU
 RUN_USER="$(id -un)"
 
 echo "==> packages"
@@ -93,7 +93,8 @@ echo "==> caddy ${CADDY_VERSION}"
 if [ "$(/usr/local/bin/caddy version 2>/dev/null | awk '{print $1}')" != "v${CADDY_VERSION}" ]; then
   CADDY_TMP="$(mktemp -d "$HOME/caddy-download.XXXXXX")"
   CADDY_URL="https://github.com/caddyserver/caddy/releases/download/v${CADDY_VERSION}"
-  CADDY_TAR="caddy_${CADDY_VERSION}_linux_amd64.tar.gz"
+  case "$(uname -m)" in aarch64|arm64) CADDY_ARCH=arm64 ;; *) CADDY_ARCH=amd64 ;; esac
+  CADDY_TAR="caddy_${CADDY_VERSION}_linux_${CADDY_ARCH}.tar.gz"
   curl -fsSL -m 300 -o "$CADDY_TMP/$CADDY_TAR" "$CADDY_URL/$CADDY_TAR"
   curl -fsSL -m 60 -o "$CADDY_TMP/checksums.txt" "$CADDY_URL/caddy_${CADDY_VERSION}_checksums.txt"
   if ! (cd "$CADDY_TMP" && grep " ${CADDY_TAR}\$" checksums.txt | sha512sum -c --quiet -); then
